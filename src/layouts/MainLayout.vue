@@ -46,6 +46,18 @@
           <q-item-section class="text-h6 text-weight-bold">Home</q-item-section>
         </q-item>
         <q-item
+          to="/search"
+          v-ripple
+          clickable
+          exact
+        >
+          <q-item-section avatar>
+            <q-icon name="person_search" size="md" />
+          </q-item-section>
+
+          <q-item-section class="text-h6 text-weight-bold">Find Users</q-item-section>
+        </q-item>
+        <q-item
           to="/about"
           v-ripple
           clickable
