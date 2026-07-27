@@ -13,6 +13,16 @@ const routes = [
         path: '/about',
         component: () => import('pages/PageAbout.vue'),
         name: 'About'
+      },
+      {
+        path: '/search',
+        component: () => import('pages/PageUserSearch.vue'),
+        name: 'UserSearch'
+      },
+      {
+        path: '/user/:userId',
+        component: () => import('pages/PageUserProfile.vue'),
+        name: 'UserProfile'
       }
     ]
   },
