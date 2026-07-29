@@ -124,12 +124,15 @@
 
               <div class="qweet-icons row justify-between q-mt-sm">
                 <q-btn
+                  @click="openReplies(qweet)"
                   color="grey"
                   icon="far fa-comment"
                   size="sm"
                   flat
                   round
-                />
+                >
+                  <q-badge v-if="qweetReplyCounts[qweet.id]" color="primary" floating>{{ qweetReplyCounts[qweet.id] }}</q-badge>
+                </q-btn>
                 <q-btn
                   color="grey"
                   icon="fas fa-retweet"
@@ -169,15 +172,22 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
+
+    <!-- Replies Dialog -->
+    <qweet-replies-dialog v-model="repliesDialog" :qweet="selectedQweet" />
   </q-page>
 </template>
 
 <script>
 import db, { storage } from 'src/boot/firebase'
 import { formatDistance } from 'date-fns'
+import QweetRepliesDialog from 'src/components/QweetRepliesDialog.vue'
 
 export default {
   name: 'PageHome',
+  components: {
+    QweetRepliesDialog
+  },
   data() {
     return {
       newQweetContent: '',
@@ -187,7 +197,10 @@ export default {
       maxCharacters: 280,
       photoDialog: false,
       selectedPhoto: null,
-      qweets: []
+      qweets: [],
+      repliesDialog: false,
+      selectedQweet: null,
+      qweetReplyCounts: {}
     }
   },
   computed: {
@@ -330,6 +343,20 @@ export default {
     showPhotoDialog(photoUrl) {
       this.selectedPhoto = photoUrl
       this.photoDialog = true
+    },
+    openReplies(qweet) {
+      this.selectedQweet = qweet
+      this.repliesDialog = true
+    },
+    loadReplyCounts() {
+      this.qweets.forEach(qweet => {
+        db.collection('qweets')
+          .doc(qweet.id)
+          .collection('replies')
+          .onSnapshot(snapshot => {
+            this.$set(this.qweetReplyCounts, qweet.id, snapshot.size)
+          })
+      })
     }
   },
   filters: {
@@ -345,6 +372,13 @@ export default {
         if (change.type === 'added') {
           console.log('New qweet: ', qweetChange)
           this.qweets.unshift(qweetChange)
+          // Load reply count for new qweet
+          db.collection('qweets')
+            .doc(qweetChange.id)
+            .collection('replies')
+            .onSnapshot(snapshot => {
+              this.$set(this.qweetReplyCounts, qweetChange.id, snapshot.size)
+            })
         }
         if (change.type === 'modified') {
           console.log('Modified qweet: ', qweetChange)
