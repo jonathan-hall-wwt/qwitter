@@ -6,7 +6,7 @@
   "author": "Danny Connell",
   "private": true,
   "scripts": {
-    "test": "echo \"No test specified\" && exit 0"
+    "test": "node test/truncateText.test.js"
   },
   "dependencies": {
     "@quasar/extras": "^1.0.0",
